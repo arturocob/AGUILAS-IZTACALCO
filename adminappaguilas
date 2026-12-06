@@ -1,0 +1,298 @@
+ <!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>�guilas Iztacalco | Panel de Administraci�n</title>
+  <style>
+    :root {
+      --royal-blue: #002B7F;
+      --royal-dark: #001A4D;
+      --yellow: #FFD100;
+      --red: #D90429;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --text: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --success: #0F766E;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.45; }
+    header {
+      background: linear-gradient(135deg, var(--royal-dark), var(--royal-blue));
+      color: #fff; padding: 16px 20px; border-bottom: 4px solid var(--yellow);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img {
+      width: 58px; height: 58px; object-fit: contain;
+      background: #fff; border-radius: 12px; padding: 4px; border: 2px solid var(--yellow);
+    }
+    .brand h1 { font-size: 1.35rem; color: var(--yellow); }
+    .brand p { font-size: 0.85rem; color: #E5E7EB; }
+    .mode-box {
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(0,0,0,0.28); padding: 8px 12px; border-radius: 10px;
+      border: 1px solid rgba(255,209,0,0.45);
+    }
+    .mode-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      background: var(--red); color: #fff;
+    }
+    .mode-badge.demo { background: var(--yellow); color: var(--royal-dark); }
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 8px 13px;
+      font-weight: 600; font-size: 0.88rem; transition: 0.15s ease;
+    }
+    .btn-yellow { background: var(--yellow); color: var(--royal-dark); }
+    .btn-blue { background: var(--royal-blue); color: #fff; }
+    .btn-green { background: var(--success); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    main { max-width: 1120px; margin: 22px auto; padding: 0 16px 40px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .stat-card span { font-size: 0.82rem; color: var(--muted); }
+    .stat-card strong { display: block; font-size: 1.45rem; color: var(--royal-blue); margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn { background: #E5E7EB; color: var(--text); padding: 10px 16px; border-radius: 10px; }
+    .tab-btn.active { background: var(--royal-blue); color: var(--yellow); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1.1rem; color: var(--royal-blue); margin-bottom: 12px; }
+    .row-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      margin-top: 10px; background: #FAFAFC; display: flex; justify-content: space-between;
+      align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      background: #E0E7FF; color: var(--royal-blue);
+    }
+    .pill.aprobado { background: #CCFBF1; color: var(--success); }
+    .pill.rechazado { background: #FEE2E2; color: var(--red); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+    .thumb { max-width: 110px; max-height: 80px; border-radius: 6px; border: 1px solid var(--border); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="4155.png" alt="Escudo �guilas Iztacalco" onerror="this.style.display='none'" />
+        <div>
+          <h1>�GUILAS IZTACALCO � ADMIN</h1>
+          <p>Panel Administrativo � Deportivo Coyuya (Av. Coyuya No. 10, Col. La Cruz, Iztacalco, CDMX)</p>
+        </div>
+      </div>
+      <div class="mode-box">
+        <span id="modeBadge" class="mode-badge">MODO NO DEMO</span>
+        <button id="toggleModeBtn" class="btn-yellow" type="button">Cambiar a Modo Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats">
+      <div class="stat-card"><span>Jugadores</span><strong id="statPlayers">0</strong></div>
+      <div class="stat-card"><span>Comprobantes Pendientes</span><strong id="statPending">0</strong></div>
+      <div class="stat-card"><span>Pedidos de Material</span><strong id="statOrders">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="comprobantesAdmin">Comprobantes</button>
+      <button class="tab-btn" data-tab="jugadoresAdmin">Jugadores</button>
+      <button class="tab-btn" data-tab="pedidosAdmin">Pedidos</button>
+      <button class="tab-btn" data-tab="catalogoAdmin">Cat�logo</button>
+    </div>
+
+    <section id="comprobantesAdmin" class="panel active">
+      <div class="card">
+        <h2>Validaci�n de Comprobantes</h2>
+        <div id="adminReceipts"></div>
+      </div>
+    </section>
+
+    <section id="jugadoresAdmin" class="panel">
+      <div class="card">
+        <h2>Padr�n de Jugadores</h2>
+        <div id="adminPlayers"></div>
+      </div>
+    </section>
+
+    <section id="pedidosAdmin" class="panel">
+      <div class="card">
+        <h2>Pedidos de Uniformes y Material</h2>
+        <div id="adminOrders"></div>
+      </div>
+    </section>
+
+    <section id="catalogoAdmin" class="panel">
+      <div class="card">
+        <h2>Agregar Producto al Cat�logo</h2>
+        <form id="addProductForm" class="grid-3">
+          <input id="prodName" type="text" required placeholder="Nombre del art�culo" />
+          <input id="prodPrice" type="number" min="1" step="0.01" required placeholder="Precio ($ MXN)" />
+          <button class="btn-blue" type="submit">Agregar Art�culo</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Art�culos Activos</h2>
+        <div id="adminCatalog"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const DB_KEY = "aguila_gym_db_v1";
+    const DEFAULT_CATALOG = [
+      { id: "prod-1", name: "Uniforme Local (Azul Rey / Amarillo)", price: 550, sizes: ["CH", "M", "G", "EG"] },
+      { id: "prod-2", name: "Uniforme Visita (Blanco / Azul Rey)", price: 550, sizes: ["CH", "M", "G", "EG"] },
+      { id: "prod-3", name: "Playera de Viaje / Entreno", price: 320, sizes: ["CH", "M", "G", "EG"] },
+      { id: "prod-4", name: "Espinilleras + Calcetas �guilas", price: 240, sizes: ["�nica"] }
+    ];
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) return { isNoDemo: true, players: [], receipts: [], orders: [], catalog: DEFAULT_CATALOG };
+        const p = JSON.parse(raw);
+        return {
+          isNoDemo: typeof p.isNoDemo === "boolean" ? p.isNoDemo : true,
+          players: Array.isArray(p.players) ? p.players : [],
+          receipts: Array.isArray(p.receipts) ? p.receipts : [],
+          orders: Array.isArray(p.orders) ? p.orders : [],
+          catalog: Array.isArray(p.catalog) && p.catalog.length ? p.catalog : DEFAULT_CATALOG
+        };
+      } catch {
+        return { isNoDemo: true, players: [], receipts: [], orders: [], catalog: DEFAULT_CATALOG };
+      }
+    }
+
+    let db = loadDb();
+    function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+
+    document.getElementById("toggleModeBtn").addEventListener("click", () => {
+      db.isNoDemo = !db.isNoDemo;
+      saveDb();
+      renderAll();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    function setReceiptStatus(id, status) {
+      const r = db.receipts.find(x => x.id === id);
+      if (!r) return;
+      r.status = status;
+      saveDb();
+      renderAll();
+    }
+
+    function setOrderStatus(id, status) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = status;
+      saveDb();
+      renderAll();
+    }
+
+    function deleteProduct(id) {
+      db.catalog = db.catalog.filter(c => c.id !== id);
+      saveDb();
+      renderAll();
+    }
+
+    document.getElementById("addProductForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("prodName").value.trim();
+      const price = Number(document.getElementById("prodPrice").value);
+      if (!name || !price) return;
+      db.catalog.push({ id: "prod-" + Date.now(), name, price, sizes: ["CH", "M", "G", "EG"] });
+      saveDb();
+      e.target.reset();
+      renderAll();
+    });
+
+    function renderAll() {
+      db = loadDb();
+      const badge = document.getElementById("modeBadge");
+      const btn = document.getElementById("toggleModeBtn");
+      badge.textContent = db.isNoDemo ? "MODO NO DEMO" : "MODO DEMO";
+      badge.classList.toggle("demo", !db.isNoDemo);
+      btn.textContent = db.isNoDemo ? "Cambiar a Modo Demo" : "Volver a Modo No Demo";
+
+      document.getElementById("statPlayers").textContent = db.players.length;
+      document.getElementById("statPending").textContent = db.receipts.filter(r => r.status === "Pendiente").length;
+      document.getElementById("statOrders").textContent = db.orders.length;
+
+      const rBox = document.getElementById("adminReceipts");
+      rBox.innerHTML = db.receipts.length ? db.receipts.map(r => {
+        const cls = r.status === "Aprobado" ? "aprobado" : (r.status === "Rechazado" ? "rechazado" : "");
+        return `
+          <div class="row-box">
+            <div>
+              <strong>${r.playerName}</strong> � ${r.concept} � $${Number(r.amount).toLocaleString("es-MX")} MXN (${r.date})
+              <div><span class="pill ${cls}">${r.status}</span></div>
+              ${r.preview ? `<img src="${r.preview}" class="thumb" alt="Comprobante" />` : ""}
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-green" onclick="setReceiptStatus('${r.id}','Aprobado')">Aprobar</button>
+              <button class="btn-red" onclick="setReceiptStatus('${r.id}','Rechazado')">Rechazar</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<p style="color:var(--muted);">No hay comprobantes para revisar.</p>`;
+
+      const pBox = document.getElementById("adminPlayers");
+      pBox.innerHTML = db.players.length ? db.players.map(p => `
+        <div class="row-box">
+          <div>
+            <strong>${p.name}</strong> � <span class="pill">${p.category}</span>
+            <div style="font-size:0.85rem;color:var(--muted);margin-top:3px;">Tutor: ${p.parent} � Tel: ${p.phone}</div>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">No hay jugadores registrados.</p>`;
+
+      const oBox = document.getElementById("adminOrders");
+      oBox.innerHTML = db.orders.length ? db.orders.map(o => `
+        <div class="row-box">
+          <div>
+            <strong>${o.item}</strong> (Talla: ${o.size}) � Jugador: ${o.playerName} � $${Number(o.price).toLocaleString("es-MX")} MXN
+            <div><span class="pill">${o.status}</span></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-green" onclick="setOrderStatus('${o.id}','Entregado')">Marcar Entregado</button>
+          </div>
+        </div>
+      `).join("") : `<p style="color:var(--muted);">No hay pedidos registrados.</p>`;
+
+      const cBox = document.getElementById("adminCatalog");
+      cBox.innerHTML = db.catalog.map(c => `
+        <div class="row-box">
+          <div><strong>${c.name}</strong> � $${Number(c.price).toLocaleString("es-MX")} MXN</div>
+          <button class="btn-red" onclick="deleteProduct('${c.id}')">Eliminar</button>
+        </div>
+      `).join("");
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
